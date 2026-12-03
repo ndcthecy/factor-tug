@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>因式分解拔河賽｜香港中二數學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --blue:#22d3ee; --blue-d:#0891b2; --red:#fb7185; --red-d:#e11d48;
+  --bg1:#1b1448; --bg2:#0b1128; --bg3:#040714;
+  --card:rgba(15,23,42,.85); --line:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --gold:#fbbf24; --ok:#34d399;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,'PingFang HK','Microsoft JhengHei',sans-serif;
+  background:radial-gradient(ellipse at top,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%) fixed;
+  color:var(--txt); min-height:100vh; overflow-x:hidden;
+}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input{font-family:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:14px 14px 28px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+
+/* 數學排版 */
+.math{font-family:'Crimson Pro','Times New Roman',Georgia,'Noto Serif TC',serif;letter-spacing:.03em}
+.math i{font-style:italic;padding-right:1px}
+.math sup{font-size:.68em;vertical-align:super;line-height:0;margin-left:1px}
+
+/* ---------- 主畫面 ---------- */
+#menu{text-align:center}
+.logo{font-size:56px;line-height:1}
+h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
+  background:linear-gradient(90deg,#67e8f9,#fff,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.menu-box{max-width:340px;margin:30px auto 0;display:flex;flex-direction:column;gap:12px}
+.inp{width:100%;padding:13px 14px;border-radius:14px;background:rgba(15,23,42,.9);border:1.5px solid #334155;color:#fff;font-size:16px;text-align:center;outline:none;transition:border .15s}
+.inp:focus{border-color:#818cf8}
+.btn{padding:14px 18px;border-radius:14px;font-weight:900;font-size:17px;transition:transform .12s,filter .12s,box-shadow .12s}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-main{background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 6px 20px rgba(99,102,241,.35)}
+.btn-ghost{background:#1e293b;border:1px solid #334155;color:#e2e8f0}
+.join-row{display:flex;gap:8px}
+.join-row .inp{letter-spacing:.35em;font-weight:900;font-size:20px;text-indent:.35em}
+.join-row .btn{flex:0 0 auto;min-width:92px;white-space:nowrap;background:linear-gradient(135deg,#0891b2,#06b6d4)}
+.link{background:none;color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.link:hover{color:#fff}
+
+/* ---------- 房間 ---------- */
+.panel{background:var(--card);border:1px solid #334155;border-radius:24px;padding:24px 20px;backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center}
+.code-lab{font-size:13px;color:var(--mut)}
+.code{font-size:clamp(54px,16vw,84px);font-weight:900;letter-spacing:.18em;text-indent:.18em;line-height:1.1;color:#fde68a;text-shadow:0 0 30px rgba(251,191,36,.35);font-variant-numeric:tabular-nums}
+.vs{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;font-weight:900}
+.pchip{padding:8px 16px;border-radius:999px;font-size:15px;border:1.5px solid;min-width:96px}
+.pchip.b{background:rgba(6,182,212,.15);border-color:rgba(34,211,238,.6);color:#a5f3fc}
+.pchip.r{background:rgba(244,63,94,.15);border-color:rgba(251,113,133,.6);color:#fecdd3}
+.pchip.wait{background:transparent;border-style:dashed;border-color:#475569;color:#64748b;font-weight:500}
+.stat-line{font-size:13px;color:var(--mut);min-height:20px}
+.opt-row{margin-top:18px;text-align:left}
+.opt-title{font-size:12px;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 13px;border-radius:999px;background:#1e293b;border:1px solid #334155;font-size:13px;font-weight:700;color:#cbd5e1;transition:all .12s}
+.chip:hover{border-color:#818cf8}
+.chip.on{background:#4f46e5;border-color:#a5b4fc;color:#fff}
+.chips.ro .chip{pointer-events:none}
+.chips.ro .chip:not(.on){opacity:.35}
+.row-btns{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+/* ---------- 遊戲 ---------- */
+#game{display:flex;flex-direction:column;gap:10px;justify-content:flex-start;padding-top:44px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl.right{text-align:right;align-items:flex-end}
+.pl b{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pl.blue b{color:#67e8f9}.pl.red b{color:#fda4af}
+.pl span{font-size:12px;color:var(--mut)}
+.pl .fire{color:var(--gold);font-weight:900}
+.mid{text-align:center}
+#timer{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;padding:2px 14px;border-radius:999px;background:#020617;border:1px solid #4338ca;display:inline-block;min-width:84px}
+#timer.low{color:#fb7185;border-color:#fb7185;animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.45}}
+#status{font-size:11px;color:var(--gold);font-weight:700;margin-top:3px;min-height:16px}
+.arena{position:relative;border-radius:20px;overflow:hidden;background:#050a1a;border:1px solid var(--line)}
+.arena svg{display:block;width:100%;height:auto}
+#asm{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.jit{animation:jit .45s ease-in-out infinite alternate}
+@keyframes jit{from{transform:translateX(0)}to{transform:translateX(2.5px)}}
+.fig{transition:transform .8s cubic-bezier(.5,0,.7,1)}
+.pop{position:absolute;top:12%;font-weight:900;font-size:22px;pointer-events:none;animation:popup .9s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes popup{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-30px)}}
+
+.qcard{position:relative;background:var(--card);border:1.5px solid #334155;border-radius:22px;padding:16px 14px 14px;text-align:center;backdrop-filter:blur(8px);overflow:hidden}
+.qcard.fever{border-color:rgba(251,191,36,.75);box-shadow:0 0 28px rgba(251,191,36,.3)}
+.qcard.shake{animation:shake .42s both}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.qlabel{font-size:12px;color:var(--mut)}
+#qexpr{font-size:clamp(26px,6.4vw,44px);font-weight:700;padding:8px 0 12px;word-break:keep-all}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;padding:14px 10px 14px 36px;border-radius:14px;background:#1e293b;border:1.5px solid #475569;font-size:clamp(18px,4.6vw,24px);font-weight:700;
+  box-shadow:0 4px 0 rgba(2,6,23,.8);transition:transform .12s,box-shadow .12s,background .12s;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center}
+.opt .k{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:6px;background:#0f172a;color:#94a3b8;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.opt:hover:not(:disabled){transform:translateY(-2px);background:#273449;box-shadow:0 6px 0 rgba(2,6,23,.8),0 0 16px rgba(99,102,241,.35)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(2,6,23,.8)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#065f46;border-color:#34d399}
+.opt.bad{background:#7f1d1d;border-color:#f87171}
+.opt.dim{opacity:.4}
+.fb{margin-top:12px;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.7;background:rgba(2,6,23,.75);border:1px solid #7f1d1d}
+.fb .t{color:#fca5a5;font-weight:900}
+.fb .ans{font-size:22px;color:#6ee7b7;font-weight:700}
+.fb .why{color:#fde68a}
+.fb .note{color:#cbd5e1;font-size:13px}
+.lockbar{height:4px;border-radius:2px;background:#f87171;margin-top:8px;transform-origin:left;animation:lock var(--d,2.4s) linear forwards}
+@keyframes lock{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.good{position:absolute;right:12px;top:10px;font-weight:900;color:var(--ok);animation:popup .8s ease-out forwards}
+#cd{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,28vw,200px);font-weight:900;color:#fff;background:rgba(2,6,23,.6);text-shadow:0 0 40px rgba(129,140,248,.9);pointer-events:none}
+#cd span{animation:cdz .9s ease-out}
+@keyframes cdz{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
+.quit{position:fixed;top:8px;right:8px;z-index:20;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);color:#94a3b8;font-size:14px;border:1px solid #334155}
+.quit:hover{color:#fff}
+#snd{position:fixed;top:8px;left:8px;z-index:20;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);font-size:15px;border:1px solid #334155}
+
+/* ---------- 結算 ---------- */
+.trophy{width:84px;height:84px;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#fde047,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 10px 30px rgba(245,158,11,.35);animation:fl 3.5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+#rTitle{font-size:clamp(24px,5.5vw,34px);font-weight:900;margin-top:12px}
+#rSub{color:var(--mut);font-size:13px;margin-top:4px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;text-align:left}
+@media(max-width:520px){.scores{grid-template-columns:1fr}}
+.sc{border-radius:16px;padding:12px;border:1.5px solid}
+.sc.b{background:rgba(8,145,178,.12);border-color:rgba(34,211,238,.45)}
+.sc.r{background:rgba(225,29,72,.12);border-color:rgba(251,113,133,.45)}
+.sc h4{font-size:15px;display:flex;justify-content:space-between;gap:6px}
+.sc.b h4{color:#67e8f9}.sc.r h4{color:#fda4af}
+.sc .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.sc .g3 div{background:rgba(2,6,23,.6);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--mut)}
+.sc .g3 b{display:block;font-size:20px;color:#fff}
+.mis{margin-top:18px;text-align:left}
+.mis h3{font-size:14px;color:#fda4af;margin-bottom:8px}
+.mi{background:rgba(2,6,23,.6);border:1px solid #3f1d2b;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:#cbd5e1}
+.mi .math{font-size:19px;color:#fff}
+.mi .w{color:#fca5a5;text-decoration:line-through}
+.mi .c{color:#6ee7b7}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#0f172a;border:1px solid #6366f1;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<button id="snd" title="音效">🔊</button>
+
+<!-- ============ 主畫面 ============ -->
+<div class="wrap" id="menu">
+  <div>
+    <div class="logo">🪢</div>
+    <h1>因式分解拔河賽</h1>
+    <p class="sub">中二數學・第 4 章 簡易因式分解</p>
+    <div class="menu-box">
+      <input id="nick" class="inp" maxlength="8" placeholder="暱稱（可留空）" autocomplete="off">
+      <button class="btn btn-main" id="btnCreate">開設房間</button>
+      <div class="join-row">
+        <input id="codeIn" class="inp" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="代碼" autocomplete="off">
+        <button class="btn" id="btnJoin">加入</button>
+      </div>
+      <button class="link" id="btnSolo">單人練習（對戰電腦）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 房間 ============ -->
+<div class="wrap hidden" id="lobby">
+  <div class="panel">
+    <div id="codeBox">
+      <div class="code-lab" id="codeLab">房間代碼</div>
+      <div class="code" id="codeBig">----</div>
+    </div>
+    <div class="vs">
+      <div class="pchip b" id="lbL">藍隊</div>
+      <span style="color:#64748b">VS</span>
+      <div class="pchip wait" id="lbR">等待對手…</div>
+    </div>
+    <div class="stat-line" id="lbStat"></div>
+
+    <div class="opt-row">
+      <div class="opt-title">題目範圍</div>
+      <div class="chips" id="chTopic"></div>
+    </div>
+    <div class="opt-row">
+      <div class="opt-title">時限</div>
+      <div class="chips" id="chDur"></div>
+    </div>
+    <div class="opt-row hidden" id="aiRow">
+      <div class="opt-title">電腦強度</div>
+      <div class="chips" id="chAi"></div>
+    </div>
+
+    <div class="row-btns">
+      <button class="btn btn-ghost" id="btnLeave">離開</button>
+      <button class="btn btn-main" id="btnStart" disabled>開始拔河</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 遊戲 ============ -->
+<div class="wrap hidden" id="game">
+  <button class="quit" id="btnQuit" title="離開">✕</button>
+  <div class="hud">
+    <div class="pl blue"><b id="hLName">藍隊</b><span id="hLStat"></span></div>
+    <div class="mid"><div id="timer">3:00</div><div id="status"></div></div>
+    <div class="pl red right"><b id="hRName">紅隊</b><span id="hRStat"></span></div>
+  </div>
+
+  <div class="arena" id="arena">
+    <svg viewBox="0 0 800 230" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="zb" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4" stop-opacity=".4"/><stop offset="1" stop-color="#06b6d4" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="zr" x1="0" x2="1"><stop offset="0" stop-color="#f43f5e" stop-opacity=".05"/><stop offset="1" stop-color="#f43f5e" stop-opacity=".4"/></linearGradient>
+        <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#052e16"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="160" height="190" fill="url(#zb)"/>
+      <rect x="640" y="0" width="160" height="190" fill="url(#zr)"/>
+      <rect x="0" y="190" width="800" height="40" fill="url(#gd)"/>
+      <line x1="0" y1="190" x2="800" y2="190" stroke="#4ade80" stroke-width="2" opacity=".6"/>
+      <line x1="160" y1="14" x2="160" y2="190" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <line x1="640" y1="14" x2="640" y2="190" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <line x1="400" y1="150" x2="400" y2="190" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>
+      <text x="80" y="214" fill="#67e8f9" font-size="13" font-weight="700" text-anchor="middle">藍隊勝利區</text>
+      <text x="720" y="214" fill="#fda4af" font-size="13" font-weight="700" text-anchor="middle">紅隊勝利區</text>
+      <text x="400" y="212" fill="#94a3b8" font-size="11" text-anchor="middle">中線</text>
+
+      <g id="asm">
+        <!-- 繩 -->
+        <line x1="296" y1="144" x2="504" y2="144" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+        <line x1="296" y1="144" x2="504" y2="144" stroke="#fbbf24" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="round"/>
+        <!-- 中央紅布 -->
+        <g transform="translate(400,144)">
+          <rect x="-5" y="-4" width="10" height="9" fill="#fef3c7"/>
+          <polygon points="-7,5 7,5 7,36 0,29 -7,36" fill="#ef4444" stroke="#fecaca" stroke-width="1.5"/>
+        </g>
+        <g id="figL" transform="translate(280,190)"></g>
+        <g id="figR" transform="translate(520,190)"></g>
+        <text id="nameL" x="280" y="62" fill="#67e8f9" font-size="14" font-weight="900" text-anchor="middle"></text>
+        <text id="nameR" x="520" y="62" fill="#fda4af" font-size="14" font-weight="900" text-anchor="middle"></text>
+        <text id="crownL" x="280" y="44" font-size="22" text-anchor="middle"></text>
+        <text id="crownR" x="520" y="44" font-size="22" text-anchor="middle"></text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="qcard" id="qcard">
+    <div class="qlabel">因式分解：</div>
+    <div class="math" id="qexpr">—</div>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+  </div>
+</div>
+
+<div id="cd" class="hidden"><span>3</span></div>
+
+<!-- ============ 結算 ============ -->
+<div class="wrap hidden" id="result">
+  <div class="panel">
+    <div class="trophy" id="rIcon">🏆</div>
+    <div id="rTitle">—</div>
+    <div id="rSub"></div>
+    <div class="scores">
+      <div class="sc b"><h4><span id="sLName">藍隊</span><span id="sLAcc"></span></h4>
+        <div class="g3"><div><b id="sLc">0</b>答對</div><div><b id="sLb">0</b>最高連擊</div><div><b id="sLw">0</b>失誤</div></div></div>
+      <div class="sc r"><h4><span id="sRName">紅隊</span><span id="sRAcc"></span></h4>
+        <div class="g3"><div><b id="sRc">0</b>答對</div><div><b id="sRb">0</b>最高連擊</div><div><b id="sRw">0</b>失誤</div></div></div>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-ghost" id="btnHome">離開</button>
+      <button class="btn btn-main" id="btnAgain">再戰一局</button>
+    </div>
+    <div class="mis hidden" id="mis"><h3>📝 我的錯題重溫</h3><div id="misList"></div></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+/*ENGINE_START*/
+/* =====================================================
+ * 出題引擎：以多項式運算保證「題目 = 答案」，並自動篩走與正確答案等價的錯誤選項
+ * ===================================================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeRng(seed){
+  const f=mulberry32(seed>>>0);
+  return {f,
+    int:(a,b)=>a+Math.floor(f()*(b-a+1)),
+    pick:arr=>arr[Math.floor(f()*arr.length)],
+    chance:p=>f()<p,
+    shuffle(arr){const c=arr.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+  };
+}
+const VARS=['x','y','a','b','c','m','n','p','q','r','s','t','u','v','w','k','h'];
+const CATS={cf:'提取公因式',gr:'併項法',ds:'平方差',ps:'完全平方'};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+
+/* 單項式 {c, v:{x:1}}；多項式 = 單項式陣列；因式 = {p:多項式, n:冪} */
+const M=(c,v)=>({c,v:v||{}});
+const negM=m=>M(-m.c,{...m.v});
+const key=v=>Object.keys(v).filter(k=>v[k]>0).sort().map(k=>k+v[k]).join('');
+const deg=v=>Object.values(v).reduce((a,b)=>a+b,0);
+function mulM(a,b){const v={};for(const k in a.v)v[k]=a.v[k];for(const k in b.v)v[k]=(v[k]||0)+b.v[k];return M(a.c*b.c,v)}
+function norm(p){const m=new Map();for(const t of p){const k=key(t.v);if(m.has(k))m.get(k).c+=t.c;else m.set(k,M(t.c,{...t.v}))}return [...m.values()].filter(t=>t.c!==0)}
+function mulP(p,q){const o=[];for(const a of p)for(const b of q)o.push(mulM(a,b));return norm(o)}
+function powP(p,n){let r=[M(1)];for(let i=0;i<n;i++)r=mulP(r,p);return r}
+function expandF(fs){let r=[M(1)];for(const f of fs)r=mulP(r,powP(f.p,f.n||1));return r}
+function canon(p){return norm(p).map(t=>t.c+':'+key(t.v)).sort().join('|')}
+function sortDisp(p){return p.slice().sort((a,b)=>(deg(b.v)-deg(a.v))||(key(a.v)<key(b.v)?-1:key(a.v)>key(b.v)?1:0))}
+const cloneF=fs=>fs.map(f=>({p:f.p.map(t=>M(t.c,{...t.v})),n:f.n||1}));
+
+/* 排版 */
+const sup=n=>n>1?`<sup>${n}</sup>`:'';
+function rVars(v){return Object.keys(v).filter(k=>v[k]>0).sort().map(k=>`<i>${k}</i>${sup(v[k])}`).join('')}
+function rAbsM(t){const vs=rVars(t.v),a=Math.abs(t.c);if(!vs)return String(a);return (a===1?'':a)+vs}
+function rPoly(p){return p.map((t,i)=>(i===0?(t.c<0?'−':''):(t.c<0?' − ':' + '))+rAbsM(t)).join('')}
+function rFactors(fs){return fs.map(f=>{
+  if(f.p.length===1&&(f.n||1)===1){const t=f.p[0],vs=rVars(t.v);
+    if(!vs){if(t.c===1)return '';if(t.c===-1)return '−';return String(t.c).replace('-','−')}
+    return (t.c<0?'−':'')+rAbsM(t)}
+  return '('+rPoly(f.p)+')'+sup(f.n||1)}).join('')}
+/* 形如 x(y + 5) − 3(y + 5) */
+function rSum(parts){return parts.map((pt,i)=>{
+  const m=pt.m,vs=rVars(m.v);
+  const body=(vs?rAbsM(m):String(Math.abs(m.c)))+'('+rPoly(pt.p)+')';
+  return (i===0?(m.c<0?'−':''):(m.c<0?' − ':' + '))+body}).join('')}
+
+/* ---------- 干擾項共用 ---------- */
+function mutate(r,fs){
+  const c=cloneF(fs);
+  const idxs=c.map((f,i)=>i).filter(i=>c[i].p.length>=1);
+  const f=c[r.pick(idxs)];
+  const ti=f.p.length>1&&r.chance(.7)?r.int(1,f.p.length-1):r.int(0,f.p.length-1);
+  const t=f.p[ti];
+  if(r.chance(.55)&&(ti>0||f.p.length===1))t.c=-t.c;
+  else{t.c+=r.pick([-1,1]);if(t.c===0)t.c=r.pick([-2,2])}
+  return c;
+}
+/* cands: [{fs, why?, inc?}]；inc=展開後等價但未分解完 */
+function buildQ(r,b){
+  const ansHtml=rFactors(b.ans),qc=b.qCanon;
+  const seen=new Set([ansHtml]),wrong=[];let incUsed=0;
+  const tryAdd=c=>{
+    if(wrong.length>=3)return;
+    const h=rFactors(c.fs);if(seen.has(h))return;
+    const same=canon(expandF(c.fs))===qc;
+    if(same&&!c.inc)return;
+    if(c.inc){if(!same||incUsed>=1)return;incUsed++}
+    seen.add(h);wrong.push({html:h,ok:false,why:c.why||''});
+  };
+  r.shuffle(b.cands).forEach(tryAdd);
+  for(let i=0;i<80&&wrong.length<3;i++)tryAdd({fs:mutate(r,b.ans)});
+  if(wrong.length<3)return null;
+  const opts=r.shuffle([{html:ansHtml,ok:true,why:''},...wrong]);
+  return {cat:b.cat,qHtml:b.qHtml,ansHtml,opts,note:b.note,qCanon:qc};
+}
+
+/* ---------- 4.1A 提取公因式 ---------- */
+function genCF(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const vs=r.shuffle(VARS);
+    const letterG=lvl>=1;
+    const k=r.int(2,9);
+    let G;
+    if(!letterG)G=M(k,{});
+    else{
+      const gv={[vs[0]]:1};
+      if(r.chance(.3))gv[vs[1]]=1;
+      if(lvl>=2&&r.chance(.12)){delete gv[vs[1]];gv[vs[0]]=2}
+      G=M(r.chance(.4)?1:k,gv);
+    }
+    if(lvl>=2&&r.chance(.5))G.c=-G.c;
+    const n=lvl>=2&&r.chance(.4)?3:2;
+    const pool=lvl===0
+      ?[M(1,{[vs[0]]:1}),M(1,{[vs[1]]:1}),M(1,{})]
+      :[M(1,{[vs[0]]:1}),M(1,{[vs[1]]:1}),M(1,{[vs[2]]:1}),M(1,{}),M(1,{[vs[1]]:1,[vs[2]]:1}),M(1,{[vs[0]]:1,[vs[1]]:1})];
+    const ch=r.shuffle(pool).slice(0,n);
+    if(Object.keys(ch[0].v).some(k=>ch.every(m=>m.v[k]>0)))continue;
+    const cs=ch.map(()=>r.chance(.45)?1:r.int(2,lvl>=1?7:9));
+    if(cs.reduce(gcd)!==1)continue;
+    let inner=sortDisp(ch.map((m,i)=>M(cs[i]*(i>0&&r.chance(.35)?-1:1),m.v)));
+    {const pi=inner.findIndex(t=>t.c>0);if(pi>0){const [x]=inner.splice(pi,1);inner.unshift(x)}}
+    const ans=[{p:[G],n:1},{p:inner,n:1}];
+    const terms=sortDisp(expandF(ans));
+    if(terms.length!==n||terms.some(t=>Math.abs(t.c)>90))continue;
+    if(lvl===0&&terms.some(t=>Math.abs(t.c)>60))continue;
+
+    const cands=[];
+    // 未提取完整（展開後相同）
+    const ps=[2,3,5,7].filter(p=>Math.abs(G.c)%p===0);
+    if(ps.length){const p=r.pick(ps);
+      cands.push({fs:[{p:[M(p,{})]},{p:mulP([M(G.c/p,G.v)],inner)}],inc:true,why:'公因式未提取完整：括號內仍有公因數'});}
+    const gl=Object.keys(G.v).filter(k=>G.v[k]>0);
+    if(gl.length){const w=r.pick(gl);const gv={...G.v};gv[w]--;
+      const trivial=!Object.keys(gv).some(k=>gv[k]>0)&&G.c===1;
+      if(!trivial)cands.push({fs:[{p:[M(G.c,gv)]},{p:mulP([M(1,{[w]:1})],inner)}],inc:true,why:'公因式未提取完整：括號內仍有公因式 <i>'+w+'</i>'});}
+    // 忘記把某項除以公因式
+    inner.forEach((t,j)=>{const c2=cloneF([{p:inner}]);c2[0].p[j]=mulM(G,t);cands.push({fs:[{p:[G]},c2[0]],why:'括號內每一項都要除以公因式'})});
+    // 符號
+    inner.forEach((t,j)=>{if(j>0){const c2=cloneF([{p:inner}]);c2[0].p[j]=negM(t);cands.push({fs:[{p:[G]},c2[0]],why:'留意括號內各項的正負號'})}});
+    cands.push({fs:[{p:[negM(G)]},{p:inner}],why:'公因式的正負號錯了'});
+    // 係數 ±1
+    inner.forEach((t,j)=>{const c2=cloneF([{p:inner}]);c2[0].p[j].c+=(t.c>0?1:-1)*r.pick([1,-1]);if(c2[0].p[j].c!==0)cands.push({fs:[{p:[G]},c2[0]]})});
+
+    const G_html=rFactors([{p:[G]}]);
+    const q=buildQ(r,{cat:'cf',ans,qHtml:rPoly(terms),qCanon:canon(terms),cands,
+      note:`最大公因式 (H.C.F.) = <span class="math">${G_html}</span>，各項除以它後，括號內餘下 <span class="math">${rPoly(inner)}</span>；括號內不應再有公因式。`});
+    if(q)return q;
+  }
+}
+
+/* ---------- 4.1B 併項法 ---------- */
+function genGR1(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const [u,v,w,t]=r.shuffle(VARS);
+    const flip=lvl>=2&&r.chance(.5);
+    const k=r.int(2,9);
+    let P,Q;
+    if(flip){P=[M(1,{[v]:1}),M(-k)];Q=[M(k),M(-1,{[v]:1})]}
+    else if(lvl>=1&&r.chance(.4)){P=[M(r.int(2,5),{[v]:1}),M(r.chance(.5)?-1:1,{[w]:1})];Q=P}
+    else{P=[M(1,{[v]:1}),M(k*(r.chance(.35)?-1:1))];Q=P}
+    const m1=M(r.pick([1,1,2,3,4,5]),{[u]:1});
+    const m2=r.chance(.7)?M(r.int(2,9)*(r.chance(.5)?-1:1)):M(r.int(1,6)*(r.chance(.5)?-1:1),{[t]:1});
+    const parts=[{m:m1,p:P},{m:m2,p:Q}];
+    const S=[m1,M(Q===P?m2.c:-m2.c,m2.v)];
+    const ans=[{p:P,n:1},{p:S,n:1}];
+    const qTerms=norm([...mulP([m1],P),...mulP([m2],Q)]);
+    const qHtml=rSum(r.chance(.2)?parts.slice().reverse():parts);
+    const cands=[];
+    const cp=(a)=>cloneF(a);
+    {const a=cp(ans);a[1].p[1].c*=-1;cands.push({fs:a,why:'提取公因式後，要留意第二項的正負號'})}
+    {const a=cp(ans);a[0].p[1].c*=-1;cands.push({fs:a})}
+    {const a=cp(ans);a[0].p[1].c*=-1;a[1].p[1].c*=-1;cands.push({fs:a})}
+    {const a=cp(ans);const c0=a[0].p[1],c1=a[1].p[1];if(c0.c!==c1.c&&Object.keys(c0.v).length===0&&Object.keys(c1.v).length===0){[c0.c,c1.c]=[c1.c,c0.c];cands.push({fs:a,why:'常數項放錯括號'})}}
+    {const a=cp(ans);a[1].p[1].c+=r.pick([-1,1]);if(a[1].p[1].c!==0)cands.push({fs:a})}
+    {const a=cp(ans);a[0].p[1].c+=r.pick([-1,1]);if(a[0].p[1].c!==0)cands.push({fs:a})}
+    const note=flip
+      ?`留意 <span class="math">${rPoly(Q)} = −(${rPoly(P)})</span>，先化成相同括號：<span class="math">${rSum([{m:m1,p:P},{m:M(-m2.c,m2.v),p:P}])}</span>，再提取公因式 <span class="math">(${rPoly(P)})</span>。`
+      :`兩項都有公因式 <span class="math">(${rPoly(P)})</span>，把它提取出來，餘下 <span class="math">${rPoly(S)}</span>。`;
+    const q=buildQ(r,{cat:'gr',ans,qHtml,qCanon:canon(qTerms),cands,note});
+    if(q)return q;
+  }
+}
+function genGR2(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const [u,v,w,t]=r.shuffle(VARS);
+    const m1=M(lvl>=1?r.pick([1,1,2,3]):1,{[u]:1});
+    const m2=lvl>=2&&r.chance(.4)?M(r.int(1,4)*(r.chance(.5)?-1:1),{[v]:1}):M(r.int(2,8)*(r.chance(.45)?-1:1));
+    const m3=M(lvl>=1?r.pick([1,1,2,3]):1,{[w]:1});
+    const m4=lvl>=2&&r.chance(.4)?M(r.int(1,4)*(r.chance(.5)?-1:1),{[t]:1}):M(r.int(2,8)*(r.chance(.45)?-1:1));
+    if(gcd(m1.c,m2.c)!==1||gcd(m3.c,m4.c)!==1)continue;
+    const a1=mulM(m1,m3),a2=mulM(m1,m4),a3=mulM(m2,m3),a4=mulM(m2,m4);
+    if(norm([a1,a2,a3,a4]).length!==4)continue;
+    const order=lvl===0?[a1,a2,a3,a4]:r.pick([[a1,a2,a3,a4],[a1,a3,a2,a4],lvl>=2?[a1,a4,a2,a3]:[a1,a2,a3,a4]]);
+    const F1=[m1,m2],F2=[m3,m4];
+    const ans=r.chance(.5)?[{p:F1,n:1},{p:F2,n:1}]:[{p:F2,n:1},{p:F1,n:1}];
+    const cands=[];const cp=cloneF;
+    for(let i=0;i<2;i++){const a=cp(ans);a[i].p[1].c*=-1;cands.push({fs:a,why:'留意括號內的正負號'})}
+    {const a=cp(ans);a[0].p[1].c*=-1;a[1].p[1].c*=-1;cands.push({fs:a})}
+    {const a=cp(ans);const x=a[0].p[1],y=a[1].p[1];if(!Object.keys(x.v).length&&!Object.keys(y.v).length&&x.c!==y.c){[x.c,y.c]=[y.c,x.c];cands.push({fs:a,why:'常數項放錯括號'})}}
+    for(let i=0;i<2;i++){const a=cp(ans);a[i].p[1].c+=r.pick([-1,1]);if(a[i].p[1].c!==0)cands.push({fs:a})}
+    const note=`分組提取公因式：<span class="math">${rSum([{m:m1,p:F2},{m:m2,p:F2}])} = ${rFactors([{p:F1},{p:F2}])}</span>`;
+    const qTerms=[a1,a2,a3,a4];
+    const q=buildQ(r,{cat:'gr',ans,qHtml:rPoly(order),qCanon:canon(qTerms),cands,note});
+    if(q)return q;
+  }
+}
+
+/* ---------- 4.2A 平方差 ---------- */
+function genDS(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const vs=r.shuffle(VARS);
+    const kind=lvl===0?'u_k':r.pick(lvl===1?['cu_k','cu_k','k_cu','cu_dv']:['cu_k','k_cu','cu_dv','cu_dv','u_k']);
+    let a,b;
+    if(kind==='u_k'){a=M(1,{[vs[0]]:1});b=M(r.int(1,12))}
+    else if(kind==='cu_k'){a=M(r.int(2,6),{[vs[0]]:1});b=M(r.int(1,9))}
+    else if(kind==='k_cu'){a=M(r.int(2,9));b=M(r.int(1,5),{[vs[0]]:1})}
+    else{a=M(r.int(1,6),{[vs[0]]:1});b=M(r.int(1,6),{[vs[1]]:1})}
+    if(kind==='cu_dv'&&a.c===1&&b.c===1&&r.chance(.5))continue;
+    if(gcd(a.c,b.c)!==1)continue;
+    let G=null;
+    if(lvl>=2&&r.chance(.55))G=r.chance(.7)?M(r.int(2,5)):M(r.pick([1,2,3]),{[vs[2]]:1});
+    const a2=mulM(a,a),nb2=negM(mulM(b,b));
+    const terms=G?[mulM(G,a2),mulM(G,nb2)]:[a2,nb2];
+    const core=[{p:[a,b],n:1},{p:[a,negM(b)],n:1}];
+    const ans=G?[{p:[G],n:1},...core]:core;
+    const cands=[];
+    cands.push({fs:G?[{p:[G]},{p:[a,negM(b)],n:2}]:[{p:[a,negM(b)],n:2}],why:'平方差是 <i>a</i>² − <i>b</i>² = (<i>a</i> + <i>b</i>)(<i>a</i> − <i>b</i>)，不是完全平方'});
+    cands.push({fs:G?[{p:[G]},{p:[a,b],n:2}]:[{p:[a,b],n:2}],why:'平方差是 <i>a</i>² − <i>b</i>² = (<i>a</i> + <i>b</i>)(<i>a</i> − <i>b</i>)，不是完全平方'});
+    if(a.c>1){const a_=M(a.c*a.c,a.v);cands.push({fs:[...(G?[{p:[G]}]:[]),{p:[a_,b]},{p:[a_,negM(b)]}],why:'要把係數也開平方根'})}
+    if(b.c>1){const b_=M(b.c*b.c,b.v);cands.push({fs:[...(G?[{p:[G]}]:[]),{p:[a,b_]},{p:[a,negM(b_)]}],why:'要把數字開平方根'})}
+    if(G){
+      cands.push({fs:[{p:[G]},{p:[a2,nb2]}],inc:true,why:'括號內仍可繼續用平方差分解'});
+      cands.push({fs:core,why:'先提取公因式，不要漏掉'});
+    }
+    const note=(G?`先提取公因式 <span class="math">${rFactors([{p:[G]}])}</span>，再用平方差：<br>`:'')+
+      `<i>a</i>² − <i>b</i>² = (<i>a</i> + <i>b</i>)(<i>a</i> − <i>b</i>)，其中 <i>a</i> = <span class="math">${rAbsM(a)}</span>，<i>b</i> = <span class="math">${rAbsM(b)}</span>`;
+    const q=buildQ(r,{cat:'ds',ans,qHtml:rPoly(terms),qCanon:canon(terms),cands,note});
+    if(q)return q;
+  }
+}
+
+/* ---------- 4.2B 完全平方 ---------- */
+function genPS(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const vs=r.shuffle(VARS);
+    const s=r.chance(.5)?1:-1;
+    const A=M(lvl===0?1:r.pick([1,1,2,3,4,5]),{[vs[0]]:1});
+    const B=(lvl>=1&&r.chance(.3))?M(r.int(1,5),{[vs[1]]:1}):M(r.int(1,9));
+    if(gcd(A.c,B.c)!==1)continue;
+    const sB=M(s*B.c,B.v);
+    const a2=mulM(A,A),b2=mulM(B,B),mid=mulM(M(2*s),mulM(A,B));
+    let terms=[a2,mid,b2];
+    if(lvl>=2&&Object.keys(B.v).length===0&&r.chance(.4))terms=[b2,mid,a2];
+    const G=(lvl>=2&&r.chance(.45))?(r.chance(.8)?M(r.int(2,5)):M(r.pick([1,2]),{[vs[2]]:1})):null;
+    const dTerms=G?terms.map(t=>mulM(G,t)):terms;
+    if(dTerms.some(t=>Math.abs(t.c)>99))continue;
+    const core={p:[A,sB],n:2};
+    const ans=G?[{p:[G]},core]:[core];
+    const pre=G?[{p:[G]}]:[];
+    const cands=[];
+    cands.push({fs:[...pre,{p:[A,negM(sB)],n:2}],why:'中間項的正負號要和括號內一致'});
+    cands.push({fs:[...pre,{p:[A,B]},{p:[A,negM(B)]}],why:'(<i>a</i> + <i>b</i>)(<i>a</i> − <i>b</i>) 展開是平方差，沒有中間項'});
+    const B2=M(2*B.c*s,B.v);
+    cands.push({fs:[...pre,{p:[A,B2],n:2}],why:'中間項是 2<i>ab</i>，不是 <i>b</i>'});
+    if(B.c>1){const B3=M(B.c*B.c*s,B.v);cands.push({fs:[...pre,{p:[A,B3],n:2}],why:'<i>b</i>² 是尾項，<i>b</i> 要開平方根'})}
+    if(A.c>1){const A3=M(A.c*A.c,A.v);cands.push({fs:[...pre,{p:[A3,sB],n:2}],why:'<i>a</i>² 是首項，<i>a</i> 要開平方根'})}
+    if(G){
+      cands.push({fs:[{p:[G]},{p:terms}],inc:true,why:'括號內仍可繼續用完全平方分解'});
+      cands.push({fs:[core],why:'先提取公因式，不要漏掉'});
+      cands.push({fs:[{p:[G]},{p:[A,negM(sB)],n:2}]});
+    }
+    const midAbs=mulM(M(2),mulM(A,B));
+    const note=(G?`先提取公因式 <span class="math">${rFactors([{p:[G]}])}</span>，再用完全平方：<br>`:'')+
+      `<i>a</i>² ${s>0?'+':'−'} 2<i>ab</i> + <i>b</i>² = (<i>a</i> ${s>0?'+':'−'} <i>b</i>)²，其中 <i>a</i> = <span class="math">${rAbsM(A)}</span>，<i>b</i> = <span class="math">${rAbsM(B)}</span>；檢查 2<i>ab</i> = <span class="math">${rAbsM(midAbs)}</span> ✓`;
+    const q=buildQ(r,{cat:'ps',ans,qHtml:rPoly(dTerms),qCanon:canon(dTerms),cands,note});
+    if(q)return q;
+  }
+}
+
+/* ---------- 總出題 ---------- */
+function genQuestion(topic,seed,idx){
+  const r=makeRng((seed^Math.imul(idx+1,0x9E3779B1))>>>0);r.f();r.f();
+  const cat=topic==='all'?r.pick(['cf','gr','ds','ps']):topic;
+  let lvl=idx<3?0:idx<7?1:2;
+  if(r.chance(.2))lvl=r.int(0,2);
+  let q;
+  if(cat==='cf')q=genCF(r,lvl);
+  else if(cat==='gr')q=(r.chance(lvl===0?.45:.55)?genGR1:genGR2)(r,lvl);
+  else if(cat==='ds')q=genDS(r,lvl);
+  else q=genPS(r,lvl);
+  q.cat=cat;q.lvl=lvl;
+  return q;
+}
+/*ENGINE_END*/
+</script>
+
+<script>
+/* =====================================================
+ * 遊戲 / 連線
+ * ===================================================== */
+const $=id=>document.getElementById(id);
+const PREFIX='ndc-mif2-factor-tug-';
+const WIN=100, PULL_X=2.4;
+const TOPICS=[['all','綜合'],['cf','提取公因式'],['gr','併項法'],['ds','平方差'],['ps','完全平方']];
+const DURS=[[180,'3 分鐘'],[300,'5 分鐘'],[0,'不限時']];
+const AIS=[['easy','新手'],['mid','普通'],['hard','高手']];
+const AIP={easy:{gap:[7000,12000],acc:.55},mid:{gap:[4500,8000],acc:.72},hard:{gap:[2800,5000],acc:.88}};
+
+const S={mode:null,code:'',peer:null,conn:null,myName:'',oppName:'',oppIn:false,topic:'all',dur:180,ai:'mid',screen:'menu'};
+let G=null,HS=null,timers={};
+
+/* ---------- 工具 ---------- */
+function show(id){S.screen=id;['menu','lobby','game','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+let toastT;
+function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
+const isHost=()=>S.mode==='host'||S.mode==='solo';
+const mySide=()=>S.mode==='guest'?'g':'h';
+const nameOf=side=>side==='h'?(S.mode==='guest'?S.oppName:S.myName):(S.mode==='guest'?S.myName:S.oppName);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function send(m){try{if(S.conn&&S.conn.open)S.conn.send(m)}catch(e){}}
+function clearTimers(){Object.values(timers).forEach(t=>{clearInterval(t);clearTimeout(t)});timers={}}
+
+/* ---------- 音效 ---------- */
+let AC=null,soundOn=true;
+function beep(freq,dur=.12,type='sine',vol=.08,delay=0){
+  if(!soundOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;
+    const t=AC.currentTime+delay;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}
+}
+const snd={
+  ok:()=>{beep(660,.1,'triangle');beep(880,.14,'triangle',.08,.08)},
+  bad:()=>{beep(180,.28,'sawtooth',.07)},
+  tick:()=>beep(520,.08,'square',.04),
+  go:()=>{beep(520,.1,'triangle');beep(780,.25,'triangle',.09,.1)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.09,i*.12)),
+  lose:()=>[392,330,262].forEach((f,i)=>beep(f,.25,'sine',.08,i*.15))
+};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇'};
+
+/* ---------- 火柴人 ---------- */
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const FIG={};
+function buildFig(side){
+  const host=$(side==='h'?'figL':'figR');host.innerHTML='';
+  const col=side==='h'?'#22d3ee':'#fb7185',dark=side==='h'?'#0891b2':'#e11d48';
+  const wrap=mk('g',{});               // 鏡像用
+  if(side==='g')wrap.setAttribute('transform','scale(-1,1)');
+  const inner=mk('g',{class:'fig jit'});
+  inner.style.transformOrigin='0px 0px';
+  const ln=(c,w)=>mk('polyline',{fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'});
+  const legB=ln(dark,6),armB=ln(dark,5),torso=ln(col,7),legF=ln(col,6),armF=ln(col,5);
+  const head=mk('circle',{r:12.5,fill:'#0b1120',stroke:col,'stroke-width':5});
+  const eye=mk('circle',{r:2,fill:col});
+  const brow=mk('line',{stroke:col,'stroke-width':2.5,'stroke-linecap':'round'});
+  [legB,armB,torso,legF,head,eye,brow,armF].forEach(e=>inner.appendChild(e));
+  wrap.appendChild(inner);host.appendChild(wrap);
+  FIG[side]={inner,legB,armB,torso,legF,armF,head,eye,brow,a:.3};
+}
+function pose(side,a){
+  const f=FIG[side];if(!f)return;f.a=a;
+  const H=[0,-38],T=36,sn=Math.sin(a),cs=Math.cos(a);
+  const Sh=[H[0]-sn*T,H[1]-cs*T];
+  const hd=[Sh[0]-sn*16,Sh[1]-cs*16];
+  const pts=arr=>arr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  f.torso.setAttribute('points',pts([H,Sh]));
+  f.head.setAttribute('cx',hd[0]);f.head.setAttribute('cy',hd[1]);
+  f.eye.setAttribute('cx',hd[0]+5.5);f.eye.setAttribute('cy',hd[1]-1);
+  f.brow.setAttribute('x1',hd[0]+2);f.brow.setAttribute('y1',hd[1]-6.5);f.brow.setAttribute('x2',hd[0]+9);f.brow.setAttribute('y2',hd[1]-4);
+  f.legB.setAttribute('points',pts([H,[-5-a*18,-20],[-14-a*38,0]]));
+  f.legF.setAttribute('points',pts([H,[14,-21],[19,0]]));
+  const Gp=[46,-46],G2=[37,-43];
+  f.armF.setAttribute('points',pts([Sh,[(Sh[0]+Gp[0])/2,(Sh[1]+Gp[1])/2+7],Gp]));
+  f.armB.setAttribute('points',pts([Sh,[(Sh[0]+G2[0])/2,(Sh[1]+G2[1])/2+9],G2]));
+}
+function leanFor(side,gs){
+  const fav=(side==='h'?-gs.pos:gs.pos)/WIN;      // -1..1
+  return .3+fav*.13+(G&&G.pulse[side]?.24:0);
+}
+function poseAll(){const gs=G.gs;pose('h',leanFor('h',gs));pose('g',leanFor('g',gs))}
+
+/* ---------- 房間畫面 ---------- */
+function buildChips(el,list,cur,onPick){
+  el.innerHTML='';
+  list.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip'+(v===cur?' on':'');b.textContent=l;b.onclick=()=>onPick(v);el.appendChild(b)});
+}
+function renderLobby(){
+  const host=isHost(),solo=S.mode==='solo';
+  show('lobby');
+  $('codeBox').classList.toggle('hidden',solo);
+  $('codeBig').textContent=S.code;
+  $('codeLab').textContent=host?'房間代碼（請對手輸入）':'已加入房間';
+  $('lbL').textContent=(host?S.myName:S.oppName)||'藍隊';
+  const r=$('lbR');
+  if(S.oppIn||solo){r.className='pchip r';r.textContent=(host?S.oppName:S.myName)||'紅隊'}
+  else{r.className='pchip wait';r.textContent='等待對手…'}
+  $('lbStat').textContent=solo?'':host?(S.oppIn?'✅ 對手已加入，可以開始':'把代碼告訴同學，等待加入…'):'等待房主開始…';
+  const ro=!host;
+  const ct=$('chTopic'),cd=$('chDur');
+  ct.classList.toggle('ro',ro);cd.classList.toggle('ro',ro);
+  buildChips(ct,TOPICS,S.topic,v=>{S.topic=v;cfgChanged()});
+  buildChips(cd,DURS,S.dur,v=>{S.dur=v;cfgChanged()});
+  $('aiRow').classList.toggle('hidden',!solo);
+  if(solo)buildChips($('chAi'),AIS,S.ai,v=>{S.ai=v;renderLobby()});
+  $('btnStart').classList.toggle('hidden',!host);
+  $('btnStart').disabled=!(solo||S.oppIn);
+}
+function cfgChanged(){send({t:'cfg',topic:S.topic,dur:S.dur});renderLobby()}
+
+/* ---------- 建立 / 加入房間 ---------- */
+function needPeer(){if(typeof Peer==='undefined'){toast('無法載入連線元件，請檢查網絡（或改用單人練習）');return false}return true}
+function myNick(){return $('nick').value.trim().slice(0,8)}
+function resetNet(){
+  try{S.conn&&S.conn.close()}catch(e){}
+  try{S.peer&&S.peer.destroy()}catch(e){}
+  S.conn=null;S.peer=null;S.oppIn=false;S.code='';
+}
+function createRoom(){
+  if(!needPeer())return;
+  resetNet();S.mode='host';S.myName=myNick()||'藍隊';S.oppName='';
+  $('btnCreate').disabled=true;$('btnCreate').textContent='建立中…';
+  const fail=m=>{$('btnCreate').disabled=false;$('btnCreate').textContent='開設房間';toast(m)};
+  const attempt=n=>{
+    const code=String(Math.floor(1000+Math.random()*9000));
+    const peer=new Peer(PREFIX+code,{debug:0});
+    let opened=false;
+    const to=setTimeout(()=>{if(!opened){peer.destroy();fail('連線伺服器逾時，請稍後再試')}},12000);
+    peer.on('open',()=>{opened=true;clearTimeout(to);S.peer=peer;S.code=code;
+      $('btnCreate').disabled=false;$('btnCreate').textContent='開設房間';renderLobby()});
+    peer.on('connection',onGuestConn);
+    peer.on('error',e=>{
+      if(!opened){clearTimeout(to);peer.destroy();
+        if(e.type==='unavailable-id'&&n<6)attempt(n+1);else fail('建立房間失敗（'+e.type+'）')}
+      else if(e.type!=='peer-unavailable')console.warn(e);
+    });
+  };
+  attempt(0);
+}
+function onGuestConn(conn){
+  if(S.conn&&S.conn.open){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),400)});return}
+  S.conn=conn;
+  conn.on('data',m=>hostRecv(m));
+  conn.on('close',()=>{if(S.conn!==conn)return;S.conn=null;oppLeft()});
+  conn.on('error',()=>{});
+}
+function joinRoom(){
+  const code=$('codeIn').value.trim();
+  if(!/^\d{4}$/.test(code)){toast('請輸入 4 位數字代碼');$('codeIn').focus();return}
+  if(!needPeer())return;
+  resetNet();S.mode='guest';S.myName=myNick()||'紅隊';S.oppName='';S.code=code;
+  $('btnJoin').disabled=true;$('btnJoin').textContent='連線中…';
+  const fail=m=>{$('btnJoin').disabled=false;$('btnJoin').textContent='加入';resetNet();toast(m)};
+  const peer=new Peer({debug:0});S.peer=peer;
+  let joined=false;
+  const to=setTimeout(()=>{if(!joined)fail('找不到房間 '+code+'，或連線逾時')},12000);
+  peer.on('error',e=>{if(joined)return;clearTimeout(to);fail(e.type==='peer-unavailable'?'找不到房間 '+code:'連線失敗（'+e.type+'）')});
+  peer.on('open',()=>{
+    const conn=peer.connect(PREFIX+code,{reliable:true});S.conn=conn;
+    conn.on('open',()=>conn.send({t:'hello',name:S.myName}));
+    conn.on('data',m=>{
+      if(m.t==='welcome'&&!joined){joined=true;clearTimeout(to);
+        $('btnJoin').disabled=false;$('btnJoin').textContent='加入';
+        S.oppName=m.name;S.topic=m.topic;S.dur=m.dur;S.oppIn=true;renderLobby()}
+      else if(m.t==='full'&&!joined){clearTimeout(to);fail('房間已滿')}
+      else guestRecv(m);
+    });
+    conn.on('close',()=>{if(!joined)return;toast('房主已離開房間');goMenu()});
+    conn.on('error',()=>{});
+  });
+}
+
+/* ---------- 訊息處理 ---------- */
+function hostRecv(m){
+  if(m.t==='hello'){
+    S.oppName=String(m.name||'紅隊').slice(0,8);S.oppIn=true;
+    send({t:'welcome',name:S.myName,topic:S.topic,dur:S.dur});
+    if(S.screen==='lobby'||S.screen==='result')renderLobby();
+    toast('✅ '+S.oppName+' 已加入');
+  }else if(m.t==='ans'){
+    if(G&&G.running&&HS&&!HS.over)hsApply('g',!!m.ok);
+  }
+}
+function guestRecv(m){
+  switch(m.t){
+    case 'cfg':S.topic=m.topic;S.dur=m.dur;if(S.screen==='lobby')renderLobby();break;
+    case 'start':beginGame(m);break;
+    case 'state':if(G)applyState(m.gs);break;
+    case 'end':if(G)finish(m.winner,m.reason,m.gs);break;
+    case 'lobby':clearTimers();S.oppIn=true;renderLobby();break;
+  }
+}
+function oppLeft(){
+  S.oppIn=false;S.oppName='';
+  if(S.screen==='game'||S.screen==='result'||S.screen==='lobby'){
+    clearTimers();G&&(G.running=false);
+    toast('對手已離開，房間仍保留，可等待新對手');renderLobby();
+  }
+}
+
+/* ---------- 開始遊戲 ---------- */
+function newHS(){return {pos:0,h:{c:0,w:0,s:0,b:0},g:{c:0,w:0,s:0,b:0},over:false,last:null}}
+function hostStart(){
+  const cfg={t:'start',seed:Math.floor(Math.random()*2147483647),topic:S.topic,dur:S.dur};
+  send(cfg);beginGame(cfg);
+}
+function beginGame(cfg){
+  clearTimers();
+  G={seed:cfg.seed,topic:cfg.topic,dur:cfg.dur,idx:0,locked:true,running:false,mistakes:[],pulse:{h:0,g:0},gs:null,endAt:0,q:null};
+  S.topic=cfg.topic;S.dur=cfg.dur;lastN=0;
+  HS=isHost()?newHS():null;
+  G.gs=HS?HS:{pos:0,h:{c:0,w:0,s:0,b:0},g:{c:0,w:0,s:0,b:0},over:false,last:null};
+  buildFig('h');buildFig('g');
+  $('crownL').textContent='';$('crownR').textContent='';
+  const me=mySide();
+  $('nameL').textContent=nameOf('h')+(me==='h'?'（你）':'');
+  $('nameR').textContent=nameOf('g')+(me==='g'?'（你）':'');
+  $('hLName').textContent=nameOf('h')+(me==='h'?'（你）':'');
+  $('hRName').textContent=nameOf('g')+(me==='g'?'（你）':'');
+  $('qexpr').innerHTML='';$('opts').innerHTML='';$('fb').classList.add('hidden');
+  $('timer').textContent=cfg.dur?fmt(cfg.dur):'∞';$('timer').classList.remove('low');
+  $('status').textContent='';
+  show('game');
+  applyState(G.gs,false);
+  let n=3;const cd=$('cd');cd.classList.remove('hidden');
+  const step=()=>{
+    if(n>0){cd.innerHTML=`<span>${n}</span>`;snd.tick();n--;timers.cd=setTimeout(step,850)}
+    else{cd.innerHTML='<span>拉！</span>';snd.go();timers.cd=setTimeout(()=>{cd.classList.add('hidden');runGame()},550)}
+  };
+  step();
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function runGame(){
+  G.running=true;G.endAt=G.dur?Date.now()+G.dur*1000:0;
+  nextQuestion();
+  timers.clock=setInterval(()=>{
+    if(!G.endAt)return;
+    const left=Math.max(0,Math.ceil((G.endAt-Date.now())/1000));
+    $('timer').textContent=fmt(left);$('timer').classList.toggle('low',left<=10);
+    if(left<=0&&G.running){
+      if(isHost()){const p=HS.pos;hsEnd(p<0?'h':p>0?'g':'draw','time')}
+      else $('status').textContent='時間到，結算中…';
+    }
+  },250);
+  if(S.mode==='solo')aiLoop();
+}
+
+/* ---------- 房主：權威狀態 ---------- */
+function hsApply(side,ok){
+  if(!HS||HS.over)return;
+  const p=HS[side];let amt=0;
+  if(ok){
+    p.c++;p.s++;p.b=Math.max(p.b,p.s);
+    amt=12+(p.s>=5?8:p.s>=3?4:0);
+    HS.pos+=side==='h'?-amt:amt;
+    HS.pos=Math.max(-WIN,Math.min(WIN,HS.pos));
+  }else{p.w++;p.s=0}
+  HS.last={side,ok,amt,n:(HS.last?HS.last.n:0)+1};
+  const snap=JSON.parse(JSON.stringify(HS));
+  send({t:'state',gs:snap});
+  applyState(snap);
+  if(Math.abs(HS.pos)>=WIN)hsEnd(HS.pos<0?'h':'g','line');
+}
+function hsEnd(winner,reason){
+  if(!HS||HS.over)return;
+  HS.over=true;
+  const snap=JSON.parse(JSON.stringify(HS));
+  send({t:'end',winner,reason,gs:snap});
+  finish(winner,reason,snap);
+}
+function aiLoop(){
+  const cfg=AIP[S.ai];
+  const go=()=>{
+    if(!G||!G.running||!HS||HS.over)return;
+    hsApply('g',Math.random()<cfg.acc);
+    timers.ai=setTimeout(go,cfg.gap[0]+Math.random()*(cfg.gap[1]-cfg.gap[0]));
+  };
+  timers.ai=setTimeout(go,cfg.gap[0]);
+}
+
+/* ---------- 畫面同步 ---------- */
+let lastN=0;
+function applyState(gs,animate=true){
+  G.gs=gs;
+  $('asm').style.transform=`translateX(${gs.pos*PULL_X}px)`;
+  const stat=(p)=>`✔ ${p.c}　${p.s>=2?`<span class="fire">🔥${p.s}連擊</span>`:'&nbsp;'}`;
+  $('hLStat').innerHTML=stat(gs.h);$('hRStat').innerHTML=stat(gs.g);
+  const me=mySide();
+  $('qcard').classList.toggle('fever',gs[me].s>=3);
+  const adv=Math.abs(gs.pos);
+  $('status').textContent=G.running?(adv<8?'⚖️ 勢均力敵':(gs.pos<0?'◀ ':'')+(((gs.pos<0)?nameOf('h'):nameOf('g'))+' 佔優')+(gs.pos>0?' ▶':'')):'';
+  if(animate&&gs.last&&gs.last.n!==lastN){
+    lastN=gs.last.n;
+    if(gs.last.ok){
+      const side=gs.last.side;G.pulse[side]=1;
+      setTimeout(()=>{G.pulse[side]=0;if(G)poseAll()},260);
+      popText(side,'+'+gs.last.amt+(gs[side].s>=3?' 🔥':''));
+    }
+  }
+  poseAll();
+}
+function popText(side,txt){
+  const el=document.createElement('div');el.className='pop';el.textContent=txt;
+  el.style.color=side==='h'?'#67e8f9':'#fda4af';
+  el.style[side==='h'?'left':'right']='18%';
+  $('arena').appendChild(el);setTimeout(()=>el.remove(),950);
+}
+
+/* ---------- 作答 ---------- */
+function nextQuestion(){
+  if(!G.running)return;
+  const q=genQuestion(G.topic,G.seed,G.idx);G.q=q;
+  $('qexpr').innerHTML=q.qHtml;
+  const box=$('opts');box.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt math';
+    b.innerHTML=`<span class="k">${i+1}</span><span>${o.html}</span>`;
+    b.onclick=()=>choose(i);box.appendChild(b);
+  });
+  $('fb').classList.add('hidden');
+  G.locked=false;
+}
+function choose(i){
+  if(!G||!G.running||G.locked)return;
+  G.locked=true;
+  const q=G.q,o=q.opts[i],btns=[...$('opts').children];
+  btns.forEach((b,j)=>{b.disabled=true;if(q.opts[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('bad');else b.classList.add('dim')});
+  if(o.ok){
+    snd.ok();report(true);
+    const g=document.createElement('div');g.className='good';g.textContent='✓ 正確！';$('qcard').appendChild(g);setTimeout(()=>g.remove(),850);
+    timers.nq=setTimeout(()=>{G.idx++;nextQuestion()},650);
+  }else{
+    snd.bad();report(false);
+    const c=$('qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    G.mistakes.push({q,chosen:o.html});
+    const fb=$('fb');
+    fb.innerHTML=`<div class="t">✗ 手滑了！繩子被拉走，重新抓緊中…</div>
+      <div>正確答案：<span class="ans math">${q.ansHtml}</span></div>
+      ${o.why?`<div class="why">💡 ${o.why}</div>`:''}
+      <div class="note">${q.note}</div>
+      <div class="lockbar" style="--d:3s"></div>`;
+    fb.classList.remove('hidden');
+    timers.nq=setTimeout(()=>{G.idx++;nextQuestion()},3000);
+  }
+}
+function report(ok){
+  if(isHost())hsApply('h',ok);else send({t:'ans',ok});
+}
+document.addEventListener('keydown',e=>{
+  if(S.screen!=='game'||!G||!G.running)return;
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=4)choose(n-1);
+});
+
+/* ---------- 結算 ---------- */
+function finish(winner,reason,gs){
+  if(!G)return;
+  G.running=false;G.gs=gs;
+  clearTimeout(timers.nq);clearTimeout(timers.ai);clearInterval(timers.clock);
+  applyState(gs,false);
+  $('cd').classList.add('hidden');
+  $('fb').classList.add('hidden');
+  if(winner!=='draw'){
+    const loser=winner==='h'?'g':'h';
+    FIG[loser].inner.classList.remove('jit');
+    FIG[loser].inner.style.transform='rotate(-88deg)';
+    $(winner==='h'?'crownL':'crownR').textContent='🏆';
+  }
+  $('status').textContent=winner==='draw'?'時間到：平手！':(reason==='line'?'旗幟越過勝利線！':'時間到！');
+  const me=mySide();
+  (winner==='draw'?()=>{}:winner===me?snd.win:snd.lose)();
+  timers.res=setTimeout(()=>showResult(winner,reason,gs),1700);
+}
+function showResult(winner,reason,gs){
+  if(S.screen!=='game')return;
+  const me=mySide();
+  let icon='🤝',title='平手！',sub='時間到，雙方勢均力敵';
+  if(winner!=='draw'){
+    const mine=winner===me;
+    icon=mine?'🏆':'💪';
+    title=mine?'你贏了！':'再接再厲！';
+    sub=nameOf(winner)+(reason==='line'?' 把旗幟拉過了勝利線':' 在時限內佔優獲勝');
+  }
+  $('rIcon').textContent=icon;$('rTitle').textContent=title;$('rSub').textContent=sub;
+  const fill=(p,side)=>{
+    const tot=gs[side].c+gs[side].w;
+    $('s'+p+'Name').textContent=nameOf(side)+(side===me?'（你）':'');
+    $('s'+p+'Acc').textContent=tot?Math.round(gs[side].c/tot*100)+'%':'—';
+    $('s'+p+'c').textContent=gs[side].c;$('s'+p+'b').textContent=gs[side].b;$('s'+p+'w').textContent=gs[side].w;
+  };
+  fill('L','h');fill('R','g');
+  const ml=$('misList');ml.innerHTML='';
+  $('mis').classList.toggle('hidden',!G.mistakes.length);
+  G.mistakes.forEach(m=>{
+    const d=document.createElement('div');d.className='mi';
+    d.innerHTML=`<div class="math">${m.q.qHtml}</div>
+      <div>你選：<span class="math w">${m.chosen}</span>　正確：<span class="math c">${m.q.ansHtml}</span></div>
+      <div style="margin-top:4px">${m.q.note}</div>`;
+    ml.appendChild(d);
+  });
+  const again=$('btnAgain');
+  again.disabled=!isHost()?true:(S.mode==='host'&&!S.oppIn);
+  again.textContent=isHost()?'再戰一局':'等待房主再戰…';
+  show('result');
+}
+
+/* ---------- 離開 ---------- */
+function goMenu(){
+  clearTimers();resetNet();G=null;HS=null;S.mode=null;
+  $('btnCreate').disabled=false;$('btnCreate').textContent='開設房間';
+  $('btnJoin').disabled=false;$('btnJoin').textContent='加入';
+  $('cd').classList.add('hidden');
+  show('menu');
+}
+
+/* ---------- 事件 ---------- */
+$('btnCreate').onclick=createRoom;
+$('btnJoin').onclick=joinRoom;
+$('codeIn').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
+$('btnSolo').onclick=()=>{resetNet();S.mode='solo';S.myName=myNick()||'你';S.oppName='電腦';S.oppIn=true;S.code='';renderLobby()};
+$('btnLeave').onclick=goMenu;
+$('btnHome').onclick=goMenu;
+$('btnQuit').onclick=()=>{if(confirm(S.mode==='host'?'離開會關閉房間，確定？':'確定離開這場比賽？'))goMenu()};
+$('btnStart').onclick=hostStart;
+$('btnAgain').onclick=()=>{
+  if(!isHost())return;
+  clearTimers();G&&(G.running=false);
+  send({t:'lobby'});renderLobby();
+};
+try{const n=localStorage.getItem('ft_nick');if(n)$('nick').value=n}catch(e){}
+$('nick').addEventListener('input',()=>{try{localStorage.setItem('ft_nick',$('nick').value)}catch(e){}});
+</script>
+</body>
+</html>
