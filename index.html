@@ -186,14 +186,6 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
     </div>
     <div class="stat-line" id="lbStat"></div>
 
-    <div class="opt-row">
-      <div class="opt-title">題目範圍</div>
-      <div class="chips" id="chTopic"></div>
-    </div>
-    <div class="opt-row">
-      <div class="opt-title">時限</div>
-      <div class="chips" id="chDur"></div>
-    </div>
     <div class="opt-row hidden" id="aiRow">
       <div class="opt-title">電腦強度</div>
       <div class="chips" id="chAi"></div>
@@ -300,7 +292,7 @@ function makeRng(seed){
   };
 }
 const VARS=['x','y','a','b','c','m','n','p','q','r','s','t','u','v','w','k','h'];
-const CATS={cf:'提取公因式',gr:'併項法',ds:'平方差',ps:'完全平方'};
+const CATS={cf:'提取公因式',ds:'平方差',ps:'完全平方'};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
 
 /* 單項式 {c, v:{x:1}}；多項式 = 單項式陣列；因式 = {p:多項式, n:冪} */
@@ -417,63 +409,6 @@ function genCF(r,lvl){
   }
 }
 
-/* ---------- 4.1B 併項法 ---------- */
-function genGR1(r,lvl){
-  for(let tries=0;tries<400;tries++){
-    const [u,v,w,t]=r.shuffle(VARS);
-    const flip=lvl>=2&&r.chance(.5);
-    const k=r.int(2,9);
-    let P,Q;
-    if(flip){P=[M(1,{[v]:1}),M(-k)];Q=[M(k),M(-1,{[v]:1})]}
-    else if(lvl>=1&&r.chance(.4)){P=[M(r.int(2,5),{[v]:1}),M(r.chance(.5)?-1:1,{[w]:1})];Q=P}
-    else{P=[M(1,{[v]:1}),M(k*(r.chance(.35)?-1:1))];Q=P}
-    const m1=M(r.pick([1,1,2,3,4,5]),{[u]:1});
-    const m2=r.chance(.7)?M(r.int(2,9)*(r.chance(.5)?-1:1)):M(r.int(1,6)*(r.chance(.5)?-1:1),{[t]:1});
-    const parts=[{m:m1,p:P},{m:m2,p:Q}];
-    const S=[m1,M(Q===P?m2.c:-m2.c,m2.v)];
-    const ans=[{p:P,n:1},{p:S,n:1}];
-    const qTerms=norm([...mulP([m1],P),...mulP([m2],Q)]);
-    const qHtml=rSum(r.chance(.2)?parts.slice().reverse():parts);
-    const cands=[];
-    const cp=(a)=>cloneF(a);
-    {const a=cp(ans);a[1].p[1].c*=-1;cands.push({fs:a,why:'提取公因式後，要留意第二項的正負號'})}
-    {const a=cp(ans);a[0].p[1].c*=-1;cands.push({fs:a})}
-    {const a=cp(ans);a[0].p[1].c*=-1;a[1].p[1].c*=-1;cands.push({fs:a})}
-    {const a=cp(ans);const c0=a[0].p[1],c1=a[1].p[1];if(c0.c!==c1.c&&Object.keys(c0.v).length===0&&Object.keys(c1.v).length===0){[c0.c,c1.c]=[c1.c,c0.c];cands.push({fs:a,why:'常數項放錯括號'})}}
-    {const a=cp(ans);a[1].p[1].c+=r.pick([-1,1]);if(a[1].p[1].c!==0)cands.push({fs:a})}
-    {const a=cp(ans);a[0].p[1].c+=r.pick([-1,1]);if(a[0].p[1].c!==0)cands.push({fs:a})}
-    const note=flip
-      ?`留意 <span class="math">${rPoly(Q)} = −(${rPoly(P)})</span>，先化成相同括號：<span class="math">${rSum([{m:m1,p:P},{m:M(-m2.c,m2.v),p:P}])}</span>，再提取公因式 <span class="math">(${rPoly(P)})</span>。`
-      :`兩項都有公因式 <span class="math">(${rPoly(P)})</span>，把它提取出來，餘下 <span class="math">${rPoly(S)}</span>。`;
-    const q=buildQ(r,{cat:'gr',ans,qHtml,qCanon:canon(qTerms),cands,note});
-    if(q)return q;
-  }
-}
-function genGR2(r,lvl){
-  for(let tries=0;tries<400;tries++){
-    const [u,v,w,t]=r.shuffle(VARS);
-    const m1=M(lvl>=1?r.pick([1,1,2,3]):1,{[u]:1});
-    const m2=lvl>=2&&r.chance(.4)?M(r.int(1,4)*(r.chance(.5)?-1:1),{[v]:1}):M(r.int(2,8)*(r.chance(.45)?-1:1));
-    const m3=M(lvl>=1?r.pick([1,1,2,3]):1,{[w]:1});
-    const m4=lvl>=2&&r.chance(.4)?M(r.int(1,4)*(r.chance(.5)?-1:1),{[t]:1}):M(r.int(2,8)*(r.chance(.45)?-1:1));
-    if(gcd(m1.c,m2.c)!==1||gcd(m3.c,m4.c)!==1)continue;
-    const a1=mulM(m1,m3),a2=mulM(m1,m4),a3=mulM(m2,m3),a4=mulM(m2,m4);
-    if(norm([a1,a2,a3,a4]).length!==4)continue;
-    const order=lvl===0?[a1,a2,a3,a4]:r.pick([[a1,a2,a3,a4],[a1,a3,a2,a4],lvl>=2?[a1,a4,a2,a3]:[a1,a2,a3,a4]]);
-    const F1=[m1,m2],F2=[m3,m4];
-    const ans=r.chance(.5)?[{p:F1,n:1},{p:F2,n:1}]:[{p:F2,n:1},{p:F1,n:1}];
-    const cands=[];const cp=cloneF;
-    for(let i=0;i<2;i++){const a=cp(ans);a[i].p[1].c*=-1;cands.push({fs:a,why:'留意括號內的正負號'})}
-    {const a=cp(ans);a[0].p[1].c*=-1;a[1].p[1].c*=-1;cands.push({fs:a})}
-    {const a=cp(ans);const x=a[0].p[1],y=a[1].p[1];if(!Object.keys(x.v).length&&!Object.keys(y.v).length&&x.c!==y.c){[x.c,y.c]=[y.c,x.c];cands.push({fs:a,why:'常數項放錯括號'})}}
-    for(let i=0;i<2;i++){const a=cp(ans);a[i].p[1].c+=r.pick([-1,1]);if(a[i].p[1].c!==0)cands.push({fs:a})}
-    const note=`分組提取公因式：<span class="math">${rSum([{m:m1,p:F2},{m:m2,p:F2}])} = ${rFactors([{p:F1},{p:F2}])}</span>`;
-    const qTerms=[a1,a2,a3,a4];
-    const q=buildQ(r,{cat:'gr',ans,qHtml:rPoly(order),qCanon:canon(qTerms),cands,note});
-    if(q)return q;
-  }
-}
-
 /* ---------- 4.2A 平方差 ---------- */
 function genDS(r,lvl){
   for(let tries=0;tries<400;tries++){
@@ -549,12 +484,11 @@ function genPS(r,lvl){
 /* ---------- 總出題 ---------- */
 function genQuestion(topic,seed,idx){
   const r=makeRng((seed^Math.imul(idx+1,0x9E3779B1))>>>0);r.f();r.f();
-  const cat=topic==='all'?r.pick(['cf','gr','ds','ps']):topic;
+  const cat=topic==='all'?r.pick(['cf','ds','ps']):topic;
   let lvl=idx<3?0:idx<7?1:2;
   if(r.chance(.2))lvl=r.int(0,2);
   let q;
   if(cat==='cf')q=genCF(r,lvl);
-  else if(cat==='gr')q=(r.chance(lvl===0?.45:.55)?genGR1:genGR2)(r,lvl);
   else if(cat==='ds')q=genDS(r,lvl);
   else q=genPS(r,lvl);
   q.cat=cat;q.lvl=lvl;
@@ -570,8 +504,6 @@ function genQuestion(topic,seed,idx){
 const $=id=>document.getElementById(id);
 const PREFIX='ndc-mif2-factor-tug-';
 const WIN=100, PULL_X=2.4;
-const TOPICS=[['all','綜合'],['cf','提取公因式'],['gr','併項法'],['ds','平方差'],['ps','完全平方']];
-const DURS=[[180,'3 分鐘'],[300,'5 分鐘'],[0,'不限時']];
 const AIS=[['easy','新手'],['mid','普通'],['hard','高手']];
 const AIP={easy:{gap:[7000,12000],acc:.55},mid:{gap:[4500,8000],acc:.72},hard:{gap:[2800,5000],acc:.88}};
 
@@ -666,17 +598,11 @@ function renderLobby(){
   if(S.oppIn||solo){r.className='pchip r';r.textContent=(host?S.oppName:S.myName)||'紅隊'}
   else{r.className='pchip wait';r.textContent='等待對手…'}
   $('lbStat').textContent=solo?'':host?(S.oppIn?'✅ 對手已加入，可以開始':'把代碼告訴同學，等待加入…'):'等待房主開始…';
-  const ro=!host;
-  const ct=$('chTopic'),cd=$('chDur');
-  ct.classList.toggle('ro',ro);cd.classList.toggle('ro',ro);
-  buildChips(ct,TOPICS,S.topic,v=>{S.topic=v;cfgChanged()});
-  buildChips(cd,DURS,S.dur,v=>{S.dur=v;cfgChanged()});
   $('aiRow').classList.toggle('hidden',!solo);
   if(solo)buildChips($('chAi'),AIS,S.ai,v=>{S.ai=v;renderLobby()});
   $('btnStart').classList.toggle('hidden',!host);
   $('btnStart').disabled=!(solo||S.oppIn);
 }
-function cfgChanged(){send({t:'cfg',topic:S.topic,dur:S.dur});renderLobby()}
 
 /* ---------- 建立 / 加入房間 ---------- */
 function needPeer(){if(typeof Peer==='undefined'){toast('無法載入連線元件，請檢查網絡（或改用單人練習）');return false}return true}
@@ -731,7 +657,7 @@ function joinRoom(){
     conn.on('data',m=>{
       if(m.t==='welcome'&&!joined){joined=true;clearTimeout(to);
         $('btnJoin').disabled=false;$('btnJoin').textContent='加入';
-        S.oppName=m.name;S.topic=m.topic;S.dur=m.dur;S.oppIn=true;renderLobby()}
+        S.oppName=m.name;S.oppIn=true;renderLobby()}
       else if(m.t==='full'&&!joined){clearTimeout(to);fail('房間已滿')}
       else guestRecv(m);
     });
@@ -744,7 +670,7 @@ function joinRoom(){
 function hostRecv(m){
   if(m.t==='hello'){
     S.oppName=String(m.name||'紅隊').slice(0,8);S.oppIn=true;
-    send({t:'welcome',name:S.myName,topic:S.topic,dur:S.dur});
+    send({t:'welcome',name:S.myName});
     if(S.screen==='lobby'||S.screen==='result')renderLobby();
     toast('✅ '+S.oppName+' 已加入');
   }else if(m.t==='ans'){
@@ -753,7 +679,6 @@ function hostRecv(m){
 }
 function guestRecv(m){
   switch(m.t){
-    case 'cfg':S.topic=m.topic;S.dur=m.dur;if(S.screen==='lobby')renderLobby();break;
     case 'start':beginGame(m);break;
     case 'state':if(G)applyState(m.gs);break;
     case 'end':if(G)finish(m.winner,m.reason,m.gs);break;
@@ -771,13 +696,13 @@ function oppLeft(){
 /* ---------- 開始遊戲 ---------- */
 function newHS(){return {pos:0,h:{c:0,w:0,s:0,b:0},g:{c:0,w:0,s:0,b:0},over:false,last:null}}
 function hostStart(){
-  const cfg={t:'start',seed:Math.floor(Math.random()*2147483647),topic:S.topic,dur:S.dur};
+  const cfg={t:'start',seed:Math.floor(Math.random()*2147483647),topic:'all',dur:180};
   send(cfg);beginGame(cfg);
 }
 function beginGame(cfg){
   clearTimers();
   G={seed:cfg.seed,topic:cfg.topic,dur:cfg.dur,idx:0,locked:true,running:false,mistakes:[],pulse:{h:0,g:0},gs:null,endAt:0,q:null};
-  S.topic=cfg.topic;S.dur=cfg.dur;lastN=0;
+  lastN=0;
   HS=isHost()?newHS():null;
   G.gs=HS?HS:{pos:0,h:{c:0,w:0,s:0,b:0},g:{c:0,w:0,s:0,b:0},over:false,last:null};
   buildFig('h');buildFig('g');
