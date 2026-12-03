@@ -18,9 +18,25 @@
 html,body{height:100%}
 body{
   font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,'PingFang HK','Microsoft JhengHei',sans-serif;
-  background:radial-gradient(ellipse at top,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%) fixed;
+  background:#040714;
   color:var(--txt); min-height:100vh; overflow-x:hidden;
+  position:relative;
 }
+body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;transition:opacity .35s ease}
+/* 主畫面背景圖 */
+body::before{
+  background:url('bg-menu.jpg') center/cover no-repeat;
+  opacity:0; /* 由 body.on-menu 開啟 */
+}
+/* 暗色遮罩：約 42%，讓插畫仍清晰，按鈕文字可讀 */
+body::after{background:rgba(4,7,20,.42);opacity:0}
+body.on-menu::before{opacity:1}
+body.on-menu::after{opacity:1}
+body.on-game{
+  background:radial-gradient(ellipse at top,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%) fixed;
+}
+.wrap{position:relative;z-index:1}
+.quit,#snd,#cd,#toast{position:fixed;z-index:20}
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 input{font-family:inherit}
@@ -32,13 +48,15 @@ input{font-family:inherit}
 .math sup{font-size:.68em;vertical-align:super;line-height:0;margin-left:1px}
 
 /* ---------- 主畫面 ---------- */
-#menu{text-align:center}
-.logo{font-size:56px;line-height:1}
-h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
-  background:linear-gradient(90deg,#67e8f9,#fff,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);font-size:14px;margin-top:6px}
-.menu-box{max-width:340px;margin:30px auto 0;display:flex;flex-direction:column;gap:12px}
-.inp{width:100%;padding:13px 14px;border-radius:14px;background:rgba(15,23,42,.9);border:1.5px solid #334155;color:#fff;font-size:16px;text-align:center;outline:none;transition:border .15s}
+#menu{text-align:center;justify-content:flex-end;padding-bottom:max(28px,4vh)}
+.menu-panel{
+  max-width:380px;margin:0 auto;padding:18px 16px 16px;
+  border-radius:22px;background:rgba(8,12,28,.78);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.45);
+}
+.sub{color:#e2e8f0;font-size:13px;margin-bottom:12px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.menu-box{display:flex;flex-direction:column;gap:12px}
+.inp{width:100%;padding:13px 14px;border-radius:14px;background:rgba(15,23,42,.92);border:1.5px solid #475569;color:#fff;font-size:16px;text-align:center;outline:none;transition:border .15s}
 .inp:focus{border-color:#818cf8}
 .btn{padding:14px 18px;border-radius:14px;font-weight:900;font-size:17px;transition:transform .12s,filter .12s,box-shadow .12s}
 .btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
@@ -53,7 +71,7 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
 .link:hover{color:#fff}
 
 /* ---------- 房間 ---------- */
-.panel{background:var(--card);border:1px solid #334155;border-radius:24px;padding:24px 20px;backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center}
+ .panel{background:rgba(8,12,28,.86);border:1px solid #334155;border-radius:24px;padding:24px 20px;backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center}
 .code-lab{font-size:13px;color:var(--mut)}
 .code{font-size:clamp(54px,16vw,84px);font-weight:900;letter-spacing:.18em;text-indent:.18em;line-height:1.1;color:#fde68a;text-shadow:0 0 30px rgba(251,191,36,.35);font-variant-numeric:tabular-nums}
 .vs{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;font-weight:900}
@@ -120,12 +138,13 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
 .lockbar{height:4px;border-radius:2px;background:#f87171;margin-top:8px;transform-origin:left;animation:lock var(--d,2.4s) linear forwards}
 @keyframes lock{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .good{position:absolute;right:12px;top:10px;font-weight:900;color:var(--ok);animation:popup .8s ease-out forwards}
-#cd{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,28vw,200px);font-weight:900;color:#fff;background:rgba(2,6,23,.6);text-shadow:0 0 40px rgba(129,140,248,.9);pointer-events:none}
 #cd span{animation:cdz .9s ease-out}
 @keyframes cdz{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
-.quit{position:fixed;top:8px;right:8px;z-index:20;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);color:#94a3b8;font-size:14px;border:1px solid #334155}
 .quit:hover{color:#fff}
-#snd{position:fixed;top:8px;left:8px;z-index:20;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);font-size:15px;border:1px solid #334155}
+#snd{top:8px;left:8px;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);font-size:15px;border:1px solid #334155}
+.quit{top:8px;right:8px;width:34px;height:34px;border-radius:10px;background:rgba(30,41,59,.85);color:#94a3b8;font-size:14px;border:1px solid #334155}
+#cd{inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,28vw,200px);font-weight:900;color:#fff;background:rgba(2,6,23,.6);text-shadow:0 0 40px rgba(129,140,248,.9);pointer-events:none}
+#toast{left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#0f172a;border:1px solid #6366f1;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 
 /* ---------- 結算 ---------- */
 .trophy{width:84px;height:84px;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#fde047,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 10px 30px rgba(245,158,11,.35);animation:fl 3.5s ease-in-out infinite}
@@ -148,7 +167,6 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
 .mi .math{font-size:19px;color:#fff}
 .mi .w{color:#fca5a5;text-decoration:line-through}
 .mi .c{color:#6ee7b7}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#0f172a;border:1px solid #6366f1;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -156,9 +174,7 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:10px;
 
 <!-- ============ 主畫面 ============ -->
 <div class="wrap" id="menu">
-  <div>
-    <div class="logo">🪢</div>
-    <h1>因式分解拔河賽</h1>
+  <div class="menu-panel">
     <p class="sub">中二數學・第 4 章 簡易因式分解</p>
     <div class="menu-box">
       <input id="nick" class="inp" maxlength="8" placeholder="暱稱（可留空）" autocomplete="off">
@@ -541,7 +557,13 @@ const S={mode:null,code:'',peer:null,conn:null,myName:'',oppName:'',oppIn:false,
 let G=null,HS=null,timers={};
 
 /* ---------- 工具 ---------- */
-function show(id){S.screen=id;['menu','lobby','game','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function show(id){
+  S.screen=id;
+  ['menu','lobby','game','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+  document.body.classList.toggle('on-menu',id==='menu'||id==='lobby'||id==='result');
+  document.body.classList.toggle('on-game',id==='game');
+  playBgm(id==='game'?'game':'menu');
+}
 let toastT;
 function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
 const isHost=()=>S.mode==='host'||S.mode==='solo';
@@ -551,8 +573,30 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function send(m){try{if(S.conn&&S.conn.open)S.conn.send(m)}catch(e){}}
 function clearTimers(){Object.values(timers).forEach(t=>{clearInterval(t);clearTimeout(t)});timers={}}
 
-/* ---------- 音效 ---------- */
+/* ---------- 音效 & 背景音樂 ---------- */
 let AC=null,soundOn=true;
+const bgm={
+  menu:Object.assign(new Audio('music-menu.mp3'),{loop:true,volume:.38,preload:'auto'}),
+  game:Object.assign(new Audio('music-game.mp3'),{loop:true,volume:.34,preload:'auto'}),
+  cur:null
+};
+function stopBgm(){
+  [bgm.menu,bgm.game].forEach(a=>{try{a.pause()}catch(e){}});
+  bgm.cur=null;
+}
+function playBgm(kind){
+  if(!soundOn){stopBgm();return}
+  const next=bgm[kind]||bgm.menu;
+  if(bgm.cur===next&&!next.paused)return;
+  stopBgm();
+  bgm.cur=next;
+  try{next.currentTime=0;const p=next.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+function unlockAudio(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  playBgm(S.screen==='game'?'game':'menu');
+}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
 function beep(freq,dur=.12,type='sine',vol=.08,delay=0){
   if(!soundOn)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -568,7 +612,10 @@ const snd={
   win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.09,i*.12)),
   lose:()=>[392,330,262].forEach((f,i)=>beep(f,.25,'sine',.08,i*.15))
 };
-$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇'};
+$('snd').onclick=()=>{
+  soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';
+  if(soundOn){unlockAudio();playBgm(S.screen==='game'?'game':'menu')}else stopBgm();
+};
 
 /* ---------- 火柴人 ---------- */
 const NS='http://www.w3.org/2000/svg';
@@ -955,6 +1002,7 @@ $('btnAgain').onclick=()=>{
 };
 try{const n=localStorage.getItem('ft_nick');if(n)$('nick').value=n}catch(e){}
 $('nick').addEventListener('input',()=>{try{localStorage.setItem('ft_nick',$('nick').value)}catch(e){}});
+document.body.classList.add('on-menu');
 </script>
 </body>
 </html>
