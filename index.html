@@ -292,7 +292,7 @@ function makeRng(seed){
   };
 }
 const VARS=['x','y','a','b','c','m','n','p','q','r','s','t','u','v','w','k','h'];
-const CATS={cf:'提取公因式',ds:'平方差',ps:'完全平方'};
+const CATS={cf:'提取公因式',gr:'併項法',ds:'平方差',ps:'完全平方'};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
 
 /* 單項式 {c, v:{x:1}}；多項式 = 單項式陣列；因式 = {p:多項式, n:冪} */
@@ -360,7 +360,7 @@ function genCF(r,lvl){
   for(let tries=0;tries<400;tries++){
     const vs=r.shuffle(VARS);
     const letterG=lvl>=1;
-    const k=r.int(2,9);
+    const k=lvl>=1?r.int(2,6):r.int(2,9);
     let G;
     if(!letterG)G=M(k,{});
     else{
@@ -369,14 +369,14 @@ function genCF(r,lvl){
       if(lvl>=2&&r.chance(.12)){delete gv[vs[1]];gv[vs[0]]=2}
       G=M(r.chance(.4)?1:k,gv);
     }
-    if(lvl>=2&&r.chance(.5))G.c=-G.c;
-    const n=lvl>=2&&r.chance(.4)?3:2;
+    if(lvl>=1&&r.chance(.1))G.c=-G.c;
+    const n=2;
     const pool=lvl===0
       ?[M(1,{[vs[0]]:1}),M(1,{[vs[1]]:1}),M(1,{})]
       :[M(1,{[vs[0]]:1}),M(1,{[vs[1]]:1}),M(1,{[vs[2]]:1}),M(1,{}),M(1,{[vs[1]]:1,[vs[2]]:1}),M(1,{[vs[0]]:1,[vs[1]]:1})];
     const ch=r.shuffle(pool).slice(0,n);
     if(Object.keys(ch[0].v).some(k=>ch.every(m=>m.v[k]>0)))continue;
-    const cs=ch.map(()=>r.chance(.45)?1:r.int(2,lvl>=1?7:9));
+    const cs=ch.map(()=>r.chance(.45)?1:r.int(2,lvl>=1?5:9));
     if(cs.reduce(gcd)!==1)continue;
     let inner=sortDisp(ch.map((m,i)=>M(cs[i]*(i>0&&r.chance(.35)?-1:1),m.v)));
     {const pi=inner.findIndex(t=>t.c>0);if(pi>0){const [x]=inner.splice(pi,1);inner.unshift(x)}}
@@ -384,6 +384,7 @@ function genCF(r,lvl){
     const terms=sortDisp(expandF(ans));
     if(terms.length!==n||terms.some(t=>Math.abs(t.c)>90))continue;
     if(lvl===0&&terms.some(t=>Math.abs(t.c)>60))continue;
+    if(lvl>=1&&terms.some(t=>Math.abs(t.c)>36))continue;
 
     const cands=[];
     // 未提取完整（展開後相同）
@@ -409,6 +410,35 @@ function genCF(r,lvl){
   }
 }
 
+/* ---------- 4.1B 併項法（提取括號公因式） ---------- */
+function genGR(r,lvl){
+  for(let tries=0;tries<400;tries++){
+    const [u,v,w,t]=r.shuffle(VARS);
+    const k=r.int(2,9);
+    let P;
+    if(lvl>=1&&r.chance(.35))P=[M(r.int(2,4),{[v]:1}),M(r.chance(.5)?-1:1,{[w]:1})];
+    else P=[M(1,{[v]:1}),M(k*(r.chance(.4)?-1:1))];
+    const m1=M(lvl>=1?r.pick([1,1,2,3,4]):1,{[u]:1});
+    const m2=(lvl>=1&&r.chance(.3))?M(r.int(1,5)*(r.chance(.5)?-1:1),{[t]:1}):M(r.int(2,9)*(r.chance(.5)?-1:1));
+    if(gcd(m1.c,m2.c)!==1)continue;
+    const parts=[{m:m1,p:P},{m:m2,p:P}];
+    const S=[m1,m2];
+    const ans=[{p:P,n:1},{p:S,n:1}];
+    const qTerms=norm([...mulP([m1],P),...mulP([m2],P)]);
+    const qHtml=rSum(r.chance(.2)?parts.slice().reverse():parts);
+    const cp=cloneF,cands=[];
+    {const a=cp(ans);a[1].p[1].c*=-1;cands.push({fs:a,why:'提取公因式後，要留意第二項的正負號'})}
+    {const a=cp(ans);a[0].p[1].c*=-1;cands.push({fs:a,why:'括號 (' +rPoly(P)+') 要原樣提取出來，符號不變'})}
+    {const a=cp(ans);a[0].p[1].c*=-1;a[1].p[1].c*=-1;cands.push({fs:a})}
+    {const a=cp(ans);const c0=a[0].p[1],c1=a[1].p[1];if(c0.c!==c1.c&&Object.keys(c0.v).length===0&&Object.keys(c1.v).length===0){[c0.c,c1.c]=[c1.c,c0.c];cands.push({fs:a,why:'常數項放錯括號'})}}
+    {const a=cp(ans);a[1].p[1].c+=r.pick([-1,1]);if(a[1].p[1].c!==0)cands.push({fs:a})}
+    {const a=cp(ans);a[0].p[1].c+=r.pick([-1,1]);if(a[0].p[1].c!==0)cands.push({fs:a})}
+    const note=`兩項都有公因式 <span class="math">(${rPoly(P)})</span>，把它提取出來，餘下 <span class="math">${rPoly(S)}</span>。`;
+    const q=buildQ(r,{cat:'gr',ans,qHtml,qCanon:canon(qTerms),cands,note});
+    if(q)return q;
+  }
+}
+
 /* ---------- 4.2A 平方差 ---------- */
 function genDS(r,lvl){
   for(let tries=0;tries<400;tries++){
@@ -421,8 +451,7 @@ function genDS(r,lvl){
     else{a=M(r.int(1,6),{[vs[0]]:1});b=M(r.int(1,6),{[vs[1]]:1})}
     if(kind==='cu_dv'&&a.c===1&&b.c===1&&r.chance(.5))continue;
     if(gcd(a.c,b.c)!==1)continue;
-    let G=null;
-    if(lvl>=2&&r.chance(.55))G=r.chance(.7)?M(r.int(2,5)):M(r.pick([1,2,3]),{[vs[2]]:1});
+    const G=null;
     const a2=mulM(a,a),nb2=negM(mulM(b,b));
     const terms=G?[mulM(G,a2),mulM(G,nb2)]:[a2,nb2];
     const core=[{p:[a,b],n:1},{p:[a,negM(b)],n:1}];
@@ -455,7 +484,7 @@ function genPS(r,lvl){
     const a2=mulM(A,A),b2=mulM(B,B),mid=mulM(M(2*s),mulM(A,B));
     let terms=[a2,mid,b2];
     if(lvl>=2&&Object.keys(B.v).length===0&&r.chance(.4))terms=[b2,mid,a2];
-    const G=(lvl>=2&&r.chance(.45))?(r.chance(.8)?M(r.int(2,5)):M(r.pick([1,2]),{[vs[2]]:1})):null;
+    const G=null;
     const dTerms=G?terms.map(t=>mulM(G,t)):terms;
     if(dTerms.some(t=>Math.abs(t.c)>99))continue;
     const core={p:[A,sB],n:2};
@@ -484,11 +513,12 @@ function genPS(r,lvl){
 /* ---------- 總出題 ---------- */
 function genQuestion(topic,seed,idx){
   const r=makeRng((seed^Math.imul(idx+1,0x9E3779B1))>>>0);r.f();r.f();
-  const cat=topic==='all'?r.pick(['cf','ds','ps']):topic;
-  let lvl=idx<3?0:idx<7?1:2;
-  if(r.chance(.2))lvl=r.int(0,2);
+  const cat=topic==='all'?r.pick(['cf','gr','ds','ps']):topic;
+  let lvl=idx<4?0:1;
+  if(r.chance(.2))lvl=r.int(0,1);
   let q;
   if(cat==='cf')q=genCF(r,lvl);
+  else if(cat==='gr')q=genGR(r,lvl);
   else if(cat==='ds')q=genDS(r,lvl);
   else q=genPS(r,lvl);
   q.cat=cat;q.lvl=lvl;
